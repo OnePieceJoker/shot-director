@@ -1,0 +1,44 @@
+skills/shot-director/references/story.md
+  9c7adfd764f87ee4 14,19-22,27
+skills/shot-director/examples/story.md
+  9c7adfd764f87ee4 7,9,15,17,19,21,23,25,29-35,43
+EVOLUTION.md
+  9c7adfd764f87ee4 7,37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "2e4b4274eeb1df187512a3be8b9dc81fa0310b73",
+  "prompts": {
+    "9c7adfd764f87ee4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a802-4364-7df0-9e06-71b1ad34f3b5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 29,
+      "total_deletions": 23,
+      "accepted_lines": 25,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "EVOLUTION.md": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 2
+        },
+        "skills/shot-director/references/story.md": {
+          "additions": 8,
+          "deletions": 2,
+          "accepted_lines": 7
+        },
+        "skills/shot-director/examples/story.md": {
+          "additions": 19,
+          "deletions": 19,
+          "accepted_lines": 16
+        }
+      }
+    }
+  }
+}
