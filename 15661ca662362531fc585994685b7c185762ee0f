@@ -1,0 +1,44 @@
+skills/shot-director/references/visual.md
+  9c7adfd764f87ee4 11,13-25,42
+skills/shot-director/references/generation.md
+  9c7adfd764f87ee4 52
+EVOLUTION.md
+  9c7adfd764f87ee4 7,13,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "15661ca662362531fc585994685b7c185762ee0f",
+  "prompts": {
+    "9c7adfd764f87ee4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a802-4364-7df0-9e06-71b1ad34f3b5",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 26,
+      "total_deletions": 11,
+      "accepted_lines": 20,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/references/generation.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "EVOLUTION.md": {
+          "additions": 3,
+          "deletions": 2,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 22,
+          "deletions": 8,
+          "accepted_lines": 16
+        }
+      }
+    }
+  }
+}
