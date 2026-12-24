@@ -33,7 +33,7 @@ description: 中文短剧导演。用于原创短片、单元剧、小说改编�
 - [长篇开发与改稿](references/series.md)：长篇拆解、整季结构、闪回与跨集改稿时读，分开追踪故事、观看和制作顺序。
 - [导演与分镜](references/directing.md)：排戏、拆镜、改变视角或调整整集节奏时读。先预演角色与观众各自能看见什么。
 - [整场调度与跨镜生成](references/sequence.md)：连续动作、换机位、反应插镜、素材复用或多镜返修时读。先定动作如何接，再写各次输入。
-- [视觉资产](references/visual.md)：按需定妆、空间和状态继承、素材定稿。
+- [视觉资产](references/visual.md)：定妆、换风格、参考图取舍、空间和状态继承、素材定稿。
 - [试拍与生成](references/generation.md)：给操作卡前读。按能力选路、限额、试拍、参考图和运动控制。
 - [表演与生成复盘](references/production-craft.md)：重头戏、多人互动、动作接触、反复失败或额度紧张时读。
 - [模型输入差异](references/models.md)：明确模型、版本或参考素材绑定方式时按需读；不能从平台名推定模型。
