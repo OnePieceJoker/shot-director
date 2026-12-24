@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #f5f3ed; color: #182f2c; font: 16px/1.6 system-ui, sans-serif; }
+main { width: min(1120px, 92%); margin: 3rem auto; overflow-wrap: anywhere; }
+header { padding: 2rem; border-radius: 14px; background: #183d39; color: #fffaf0; }
+small { color: #f5ca91; font-weight: 700; letter-spacing: .14em; }
+h1 { margin: .6rem 0; line-height: 1.25; font-size: clamp(2rem, 5vw, 3.5rem); }
+header p { margin: 0; }
+nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+a { color: inherit; text-decoration: none; border: 1px solid #b8c6bf; border-radius: 2rem; padding: .4rem 1rem; }
+a:hover, a:focus-visible { color: white; background: #183d39; }
+section { margin-top: 2rem; scroll-margin-top: 1rem; }
+h2, .top { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: space-between; align-items: baseline; }
+h2 { margin-bottom: .6rem; }
+h2 span, time, footer { font-size: .9rem; color: #566661; font-weight: normal; }
+.track { height: .45rem; display: flex; gap: 3px; margin-bottom: 1rem; }
+i { background: #27685e; border-radius: 2px; }
+i:nth-child(even) { background: #c77340; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 1rem; }
+article { background: #fff; padding: 1.2rem; border-radius: 12px; border: 1px solid #e6e3db; }
+img { width: 100%; height: 240px; object-fit: contain; background: #172724; margin-top: 1rem; }
+h3 { margin: .9rem 0 .3rem; }
+em { font-size: .8rem; font-style: normal; border-radius: 4px; padding: .2rem .45rem; vertical-align: middle; }
+.ready { background: #dff2e9; color: #225349; }
+.plan { background: #fff0d9; color: #874318; }
+article p { margin: .3rem 0 .8rem; }
+aside { border-left: 3px solid #dc9a61; padding-left: .75rem; font-size: .94rem; color: #525b57; }
+.asset { display: grid; grid-template-columns: 1fr 1fr 1.4fr 2fr; gap: .6rem; border-top: 1px solid #d5d5cc; padding: .8rem 0; }
+footer { margin-top: 2rem; }
+@media (max-width: 600px) {
+  main { margin: 1rem auto; }
+  header { padding: 1.2rem; }
+  .asset { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  nav { display: none; }
+  article, h2, .asset { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  header, small { color: #183d39; }
+}

@@ -1,0 +1,140 @@
+"""从已校验的制作表创建离线分镜页或单集 SRT，不覆盖已有文件。"""
+
+import argparse
+import base64
+from collections import Counter
+from html import escape
+from pathlib import Path
+
+from check import inspect
+from production import load
+
+
+def timestamp(seconds):
+    total, millis = divmod(int(seconds * 1000), 1000)
+    minutes, seconds = divmod(total, 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours:02}:{minutes:02}:{seconds:02},{millis:03}"
+
+
+def subtitles(book, episode):
+    blocks = []
+    for cue in book.captions:
+        if cue.episode == episode:
+            times = f"{timestamp(cue.start)} --> {timestamp(cue.end)}"
+            blocks.append(f"{len(blocks) + 1}\n{times}\n{cue.text}\n")
+    if not blocks:
+        raise ValueError(f"没有第 {episode} 集的字幕，核对集号和字幕表")
+    return "\n".join(blocks)
+
+
+def stills(folder, sources):
+    images = {}
+    if not folder:
+        return images
+    if not folder.is_dir() or folder.is_symlink():
+        raise ValueError("请指定普通的剧照目录")
+    formats = {".jpg": "jpeg", ".jpeg": "jpeg", ".png": "png", ".webp": "webp"}
+    size = 0
+    for path in folder.iterdir():
+        kind = formats.get(path.suffix.lower())
+        if not kind or path.stem not in sources:
+            continue
+        if path.is_symlink() or not path.is_file() or path.stem in images:
+            raise ValueError(f"请检查同名剧照、链接或非普通文件：{path.name}")
+        size += path.stat().st_size * sources[path.stem]
+        if size > 20 * 1024 * 1024:
+            raise ValueError("剧照合计超过 20 MiB，请先缩小副本或分批导出")
+        data = base64.b64encode(path.read_bytes()).decode("ascii")
+        images[path.stem] = f"data:image/{kind};base64,{data}"
+    if not images:
+        raise ValueError("没有匹配的剧照，请用画面任务名作为图片文件名")
+    return images
+
+
+def board(book, title, folder=None):
+    if not book.shots:
+        raise ValueError("分镜预览需要时间线")
+    episodes = {}
+    for shot in book.shots:
+        episodes.setdefault(shot.episode, []).append(shot)
+    images = stills(folder, Counter(shot.source for shot in book.shots))
+    styles = Path(__file__).with_name("board.css").read_text(encoding="utf-8")
+    parts = [
+        '<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">""",
+        f'<title>{escape(title)} · 分镜预览</title><style>{styles}</style><body><main>',
+        '<header><small>SHOT DIRECTOR　/　分镜预览</small>',
+        f'<h1>{escape(title)}</h1><p>{len(episodes)} 集　·　{len(book.shots)} 段画面　·　'
+        f'{len(book.tasks)} 项素材</p></header><nav>',
+    ]
+    for index, episode in enumerate(episodes):
+        parts.append(f'<a href="#episode-{index}">第 {escape(episode)} 集</a>')
+    parts.append('<a href="#assets">素材索引</a></nav>')
+    for index, (episode, shots) in enumerate(episodes.items()):
+        parts.append(f'<section id="episode-{index}"><h2>第 {escape(episode)} 集'
+                     f'<span>{shots[-1].end} 秒　/　{len(shots)} 镜</span></h2><div class="track">')
+        for shot in shots:
+            parts.append(f'<i style="flex:{shot.end - shot.start}"></i>')
+        parts.append('</div><div class="grid">')
+        for shot in shots:
+            task = book.tasks[shot.source]
+            state = "ready" if task.status == "可用" else "plan"
+            parts.append(f'<article><div class="top"><b>镜 {escape(shot.number)}</b>'
+                         f'<time>{shot.start} – {shot.end} 秒</time></div>')
+            if shot.source in images:
+                parts.append(f'<img alt="{escape(shot.source)}" src="{images[shot.source]}">')
+            parts.append(f'<h3>{escape(shot.source)} <em class="{state}">{escape(task.status)}</em></h3>'
+                         f'<p>{escape(shot.action or task.detail or "未记动作")}</p>')
+            if shot.sound:
+                parts.append(f'<aside>{escape(shot.sound)}</aside>')
+            parts.append('</article>')
+        parts.append('</div></section>')
+    parts.append('<section id="assets"><h2>素材索引</h2>')
+    for task in book.tasks.values():
+        parts.append(f'<div class="asset"><b>{escape(task.name)}</b>'
+                     f'<span>{escape(task.kind)} · {escape(task.status)}</span>'
+                     f'<span>来源：{escape(task.sources)}</span><span>{escape(task.detail)}</span></div>')
+    parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer></main></body></html>')
+    return "\n".join(parts)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("table", type=Path, help="制作表文件或剧目目录")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--board", type=Path, metavar="预览.html")
+    mode.add_argument("--srt", nargs=2, metavar=("集号", "字幕.srt"))
+    parser.add_argument("--title", help="分镜页标题")
+    parser.add_argument("--stills", type=Path, help="可选：嵌入指定目录中与画面任务同名的剧照")
+    args = parser.parse_args()
+    try:
+        book = load(args.table)
+        errors, _notes = inspect(book)
+        if errors:
+            raise ValueError("\n".join(errors))
+        if args.board:
+            output = args.board
+            content = board(book, args.title or args.table.stem, args.stills)
+            suffix = ".html"
+        else:
+            if args.stills or args.title:
+                raise ValueError("--stills 和 --title 只适用于分镜页")
+            episode, filename = args.srt
+            output = Path(filename)
+            content = subtitles(book, episode)
+            suffix = ".srt"
+        if output.suffix.lower() != suffix:
+            raise ValueError(f"输出文件应以 {suffix} 结尾")
+        with output.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(content)
+    except FileExistsError:
+        parser.error("输出文件已存在，换个文件名以保留旧版")
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+    print(f"已导出：{output}")
+
+
+if __name__ == "__main__":
+    main()
