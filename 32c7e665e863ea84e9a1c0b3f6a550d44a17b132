@@ -1,0 +1,149 @@
+skills/shot-director/references/delivery.md
+  47b8a241b3da9fb7 7,9,11,13,28-30,32,45,47
+skills/shot-director/references/directing.md
+  47b8a241b3da9fb7 14-26
+skills/shot-director/references/continuity.md
+  47b8a241b3da9fb7 1-63
+skills/shot-director/scripts/board.css
+  47b8a241b3da9fb7 1-39
+skills/shot-director/references/export.md
+  47b8a241b3da9fb7 1-37
+README.md
+  47b8a241b3da9fb7 3,5-24,51-76,78-81,85,98-109
+skills/shot-director/references/series.md
+  47b8a241b3da9fb7 1-32
+skills/shot-director/examples/paper.md
+  47b8a241b3da9fb7 3
+skills/shot-director/references/production-craft.md
+  47b8a241b3da9fb7 1-41
+skills/shot-director/examples/story.md
+  47b8a241b3da9fb7 37,40,43
+skills/shot-director/references/review.md
+  47b8a241b3da9fb7 1-28
+skills/shot-director/scripts/check.py
+  47b8a241b3da9fb7 1-180
+skills/shot-director/scripts/production.py
+  47b8a241b3da9fb7 1-167
+skills/shot-director/SKILL.md
+  47b8a241b3da9fb7 3,6,8,12,15-16,21,23,25,27,29-36
+skills/shot-director/references/visual.md
+  47b8a241b3da9fb7 9-10,24
+skills/shot-director/examples/series.md
+  47b8a241b3da9fb7 1-85
+skills/shot-director/scripts/export.py
+  47b8a241b3da9fb7 1-140
+skills/shot-director/references/story.md
+  47b8a241b3da9fb7 3-11,29-30,36-39
+skills/shot-director/references/generation.md
+  47b8a241b3da9fb7 1-18,25-27,31,33,39-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "32c7e665e863ea84e9a1c0b3f6a550d44a17b132",
+  "prompts": {
+    "47b8a241b3da9fb7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a7c6-7d11-7052-ac09-8f3dba91201f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 1149,
+      "total_deletions": 215,
+      "accepted_lines": 969,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/references/export.md": {
+          "additions": 38,
+          "deletions": 1,
+          "accepted_lines": 37
+        },
+        "skills/shot-director/references/continuity.md": {
+          "additions": 66,
+          "deletions": 3,
+          "accepted_lines": 63
+        },
+        "skills/shot-director/references/series.md": {
+          "additions": 32,
+          "accepted_lines": 32
+        },
+        "skills/shot-director/scripts/check.py": {
+          "additions": 318,
+          "deletions": 138,
+          "accepted_lines": 180
+        },
+        "README.md": {
+          "additions": 77,
+          "deletions": 14,
+          "accepted_lines": 66
+        },
+        "skills/shot-director/examples/series.md": {
+          "additions": 97,
+          "deletions": 12,
+          "accepted_lines": 85
+        },
+        "skills/shot-director/scripts/board.css": {
+          "additions": 39,
+          "accepted_lines": 39
+        },
+        "skills/shot-director/scripts/production.py": {
+          "additions": 167,
+          "accepted_lines": 167
+        },
+        "skills/shot-director/scripts/export.py": {
+          "additions": 142,
+          "deletions": 2,
+          "accepted_lines": 140
+        },
+        "skills/shot-director/references/delivery.md": {
+          "additions": 12,
+          "deletions": 6,
+          "accepted_lines": 12
+        },
+        "skills/shot-director/references/directing.md": {
+          "additions": 13,
+          "accepted_lines": 13
+        },
+        "skills/shot-director/references/story.md": {
+          "additions": 15,
+          "accepted_lines": 15
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 32,
+          "deletions": 14,
+          "accepted_lines": 26
+        },
+        "skills/shot-director/references/review.md": {
+          "additions": 28,
+          "accepted_lines": 28
+        },
+        "skills/shot-director/references/production-craft.md": {
+          "additions": 41,
+          "accepted_lines": 41
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 25,
+          "deletions": 19,
+          "accepted_lines": 18
+        },
+        "skills/shot-director/examples/paper.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/examples/story.md": {
+          "additions": 3,
+          "deletions": 3,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 3,
+          "deletions": 2,
+          "accepted_lines": 3
+        }
+      }
+    }
+  }
+}
