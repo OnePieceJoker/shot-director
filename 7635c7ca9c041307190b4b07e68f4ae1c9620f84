@@ -1,0 +1,103 @@
+skills/shot-director/references/visual.md
+  a4e05ddd49b132cd 1-23
+README.md
+  a4e05ddd49b132cd 1-46
+skills/shot-director/examples/story.md
+  a4e05ddd49b132cd 1-47
+skills/shot-director/examples/office.md
+  a4e05ddd49b132cd 1-75
+skills/shot-director/references/generation.md
+  a4e05ddd49b132cd 1-37
+AGENTS.md
+  a4e05ddd49b132cd 1-5
+skills/shot-director/examples/paper.md
+  a4e05ddd49b132cd 1-127
+skills/shot-director/SKILL.md
+  a4e05ddd49b132cd 1-30
+skills/shot-director/references/directing.md
+  a4e05ddd49b132cd 1-13
+skills/shot-director/references/story.md
+  a4e05ddd49b132cd 1-24
+.gitignore
+  a4e05ddd49b132cd 1-3
+skills/shot-director/references/delivery.md
+  a4e05ddd49b132cd 1-41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "7635c7ca9c041307190b4b07e68f4ae1c9620f84",
+  "prompts": {
+    "a4e05ddd49b132cd": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a6e7-5678-7ad1-a453-8d1de7725387",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 651,
+      "total_deletions": 23,
+      "accepted_lines": 471,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/examples/story.md": {
+          "additions": 53,
+          "deletions": 6,
+          "accepted_lines": 47
+        },
+        "skills/shot-director/examples/office.md": {
+          "additions": 75,
+          "accepted_lines": 75
+        },
+        "README.md": {
+          "additions": 57,
+          "deletions": 11,
+          "accepted_lines": 46
+        },
+        "skills/shot-director/references/delivery.md": {
+          "additions": 45,
+          "deletions": 4,
+          "accepted_lines": 41
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 23,
+          "accepted_lines": 23
+        },
+        "skills/shot-director/examples/paper.md": {
+          "additions": 127,
+          "accepted_lines": 127
+        },
+        "skills/shot-director/references/story.md": {
+          "additions": 24,
+          "accepted_lines": 24
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 31,
+          "deletions": 1,
+          "accepted_lines": 30
+        },
+        "镜头导演.md": {
+          "additions": 157
+        },
+        "AGENTS.md": {
+          "additions": 6,
+          "deletions": 1,
+          "accepted_lines": 5
+        },
+        ".gitignore": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 37,
+          "accepted_lines": 37
+        },
+        "skills/shot-director/references/directing.md": {
+          "additions": 13,
+          "accepted_lines": 13
+        }
+      }
+    }
+  }
+}
