@@ -1,0 +1,102 @@
+skills/shot-director/references/generation.md
+  47b8a241b3da9fb7 1-19,46,52,54,58,65-72
+skills/shot-director/references/visual.md
+  47b8a241b3da9fb7 7-14
+skills/shot-director/references/directing.md
+  47b8a241b3da9fb7 3,5-19,43-59
+skills/shot-director/references/continuity.md
+  47b8a241b3da9fb7 49
+skills/shot-director/references/sequence.md
+  47b8a241b3da9fb7 1-70
+skills/shot-director/references/production-craft.md
+  47b8a241b3da9fb7 15,17,19-35,37-43,51
+skills/shot-director/SKILL.md
+  47b8a241b3da9fb7 12,14,22,24-27,34-35,38-39,44
+skills/shot-director/references/review.md
+  47b8a241b3da9fb7 24-25
+skills/shot-director/references/delivery.md
+  47b8a241b3da9fb7 3,13,24,40
+README.md
+  47b8a241b3da9fb7 26-37
+skills/shot-director/examples/reveal.md
+  47b8a241b3da9fb7 1-66
+skills/shot-director/references/models.md
+  47b8a241b3da9fb7 1-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "bfd4d0a3d2df747c816004ac30ab1ac4581dc72e",
+  "prompts": {
+    "47b8a241b3da9fb7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a7c6-7d11-7052-ac09-8f3dba91201f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 347,
+      "total_deletions": 30,
+      "accepted_lines": 340,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/references/review.md": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        "skills/shot-director/references/models.md": {
+          "additions": 69,
+          "deletions": 2,
+          "accepted_lines": 67
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 8,
+          "accepted_lines": 8
+        },
+        "skills/shot-director/references/production-craft.md": {
+          "additions": 30,
+          "deletions": 10,
+          "accepted_lines": 30
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 34,
+          "deletions": 4,
+          "accepted_lines": 33
+        },
+        "skills/shot-director/references/sequence.md": {
+          "additions": 70,
+          "accepted_lines": 70
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 15,
+          "deletions": 7,
+          "accepted_lines": 13
+        },
+        "skills/shot-director/references/delivery.md": {
+          "additions": 5,
+          "deletions": 5,
+          "accepted_lines": 4
+        },
+        "skills/shot-director/references/directing.md": {
+          "additions": 34,
+          "deletions": 1,
+          "accepted_lines": 34
+        },
+        "skills/shot-director/references/continuity.md": {
+          "additions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/examples/reveal.md": {
+          "additions": 67,
+          "deletions": 1,
+          "accepted_lines": 66
+        },
+        "README.md": {
+          "additions": 12,
+          "accepted_lines": 12
+        }
+      }
+    }
+  }
+}
