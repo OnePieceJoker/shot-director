@@ -84,6 +84,9 @@ def select_frames(ticks, end, unit, interval, count):
     else:
         step = Fraction(ticks[last] - ticks[first], count - 1)
         indices = sorted({bisect_right(ticks, ticks[first] + step * pos) - 1 for pos in range(count)})
+        while len(indices) < count:
+            gap = max(range(1, len(indices)), key=lambda pos: indices[pos] - indices[pos - 1])
+            indices.insert(gap, (indices[gap - 1] + indices[gap]) // 2)
     return start * unit, stop * unit, indices
 
 
@@ -93,8 +96,12 @@ def extract(source, video, indices, sheet, columns=None):
     if sheet:
         columns = columns or min(4, len(indices))
         rows = (len(indices) + columns - 1) // columns
-        filters += (",scale=320:320:force_original_aspect_ratio=decrease,"
-                    "pad=320:352:(ow-iw)/2:(320-ih)/2")
+        if video.get("sample_aspect_ratio") in (None, "N/A", "0:1", "1:1"):
+            filters += ",scale=320:320:force_original_aspect_ratio=decrease"
+        else:
+            filters += (",scale='clip(round(320*dar),1,320)':'clip(round(320/dar),1,320)',"
+                        "setsar=1")
+        filters += ",pad=320:352:(ow-iw)/2:(320-ih)/2"
         labels = r",drawtext=text='%{pts\:hms}':fontsize=20:fontcolor=white:x=8:y=326"
         tile = f",tile={columns}x{rows}:nb_frames={len(indices)}"
     else:
