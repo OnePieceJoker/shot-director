@@ -78,7 +78,7 @@ def check_protected(segments, required):
             raise ValueError(f"{label} 缺少 [{seconds(cursor)}, {seconds(action.stop)}) 秒，请先核对已有素材")
 
 
-def read_plan(path, sources):
+def read_plan(path, sources=None):
     if not ordinary_path(path).is_file():
         raise ValueError("请指定本地选片记录")
     data = path.read_bytes()
@@ -92,7 +92,7 @@ def read_plan(path, sources):
             raise ValueError("请重新核对接点并提供完整的选片记录")
     else:
         rows, required = [record], []
-    if len(rows) != len(sources):
+    if sources is not None and len(rows) != len(sources):
         raise ValueError(f"请按选段顺序明确指定 {len(rows)} 个原片，重复使用也逐段列出")
     segments = [parse_segment(row, path) for row in rows]
     check_protected(segments, [parse_segment(row, path) for row in required])

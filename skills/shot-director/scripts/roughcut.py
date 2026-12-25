@@ -1,21 +1,15 @@
 """核对本地选片与原件，只有明确确认本次顺序和声音方案才另存 MP4 粗剪。"""
 
 import argparse
-import hashlib
-import shutil
+import json
 import tempfile
 from fractions import Fraction
 from pathlib import Path
 
 from assets import fingerprint, ordinary_path
+from cut_record import audio_offsets, make_record, plan_token, record_path
 from footage import INPUT, frame_times, media_streams, run
 from takes import locate, read_plan, seconds
-
-
-def load_plan(path, sources, mute):
-    segments, data = read_plan(path, sources)
-    token = hashlib.sha256(data + (b":mute" if mute else b":sound")).hexdigest()[:12]
-    return segments, token
 
 
 def dimensions(video):
@@ -40,17 +34,58 @@ def video_filter(index, track, first, last, start, offset, size, canvas):
             f"setsar=1,format=yuv420p[v{index}]")
 
 
-def audio_filter(index, has_audio, start, samples):
+def audio_filter(index, has_audio, start, samples, pad=True):
     if not has_audio:
         source = "anullsrc=r=48000:cl=stereo"
     else:
         source = (f"[{index}:a:0]asetpts=PTS-({start})/1000000/TB,"
                   "aresample=48000:async=1:first_pts=0,aformat=channel_layouts=stereo")
-    return (f"{source},atrim=end_sample={samples},apad=whole_len={samples},"
-            f"asetpts=N/SR/TB[a{index}]")
+    padding = f",apad=whole_len={samples}" if pad else ""
+    return f"{source},atrim=end_sample={samples}{padding},asetpts=N/SR/TB[a{index}]"
 
 
-def prepare(sources, segments, mute):
+def audio_spans(source, origin):
+    data = json.loads(run("ffprobe", *INPUT, "-select_streams", "a:0", "-show_entries",
+                          "stream=time_base,sample_rate,start_pts,duration_ts:frame=best_effort_timestamp,nb_samples",
+                          "-of", "json", source))
+    if not data.get("streams"):
+        return None
+    stream = data["streams"][0]
+    if not stream.get("sample_rate") or not stream.get("time_base"):
+        raise ValueError(f"{source.name} 无法确认音频采样率或时间基准")
+    unit = Fraction(stream["time_base"])
+    rate = int(stream["sample_rate"])
+    limit = None
+    if "start_pts" in stream and "duration_ts" in stream:
+        limit = (stream["start_pts"] + stream["duration_ts"]) * unit - origin
+    spans = []
+    for frame in data.get("frames", []):
+        if "best_effort_timestamp" not in frame or not frame.get("nb_samples"):
+            raise ValueError(f"{source.name} 无法定位原声，请先核对音轨")
+        start = frame["best_effort_timestamp"] * unit - origin
+        stop = start + Fraction(frame["nb_samples"], rate)
+        if limit is not None:
+            stop = min(stop, limit)
+        if spans and start <= spans[-1][1] + unit:
+            spans[-1] = (spans[-1][0], max(stop, spans[-1][1]))
+        else:
+            spans.append((start, stop))
+    return spans
+
+
+def check_handles(source, origin, intervals):
+    if not intervals:
+        return
+    spans = audio_spans(source, origin)
+    if spans is None:
+        raise ValueError(f"{source.name} 没有第一音轨，无法跨切原声")
+    for begin, end in intervals:
+        if not any(start <= begin and end <= stop for start, stop in spans):
+            raise ValueError(f"{source.name} 第一音轨未连续覆盖源 [{seconds(begin)}, {seconds(end)}) 秒，"
+                             "请调整声音切点，不能用静音补足跨切")
+
+
+def prepare(sources, segments, mute, offsets):
     filters, audio_filters, times = [], [], []
     duration = Fraction(0)
     sound = False
@@ -67,12 +102,27 @@ def prepare(sources, segments, mute):
             relative = max(0, tick * unit - segment.start)
             times.append(round((duration + relative) * 1000000))
         stop = duration + segment.stop - segment.start
-        samples = round(stop * 48000) - round(duration * 48000)
-        audio_filters.append(audio_filter(index, audio, start, samples))
+        left, right = offsets[index:index + 2]
+        audio_in, audio_out = duration + left, stop + right
+        samples = round(audio_out * 48000) - round(audio_in * 48000)
+        if samples <= 0 and (left or right):
+            raise ValueError(f"第 {index + 1} 段声音切点过近，不足一个采样")
+        source_in, source_out = segment.start + left, segment.stop + right
+        handles = []
+        if left < 0:
+            handles.append((source_in, segment.start))
+        if right > 0:
+            handles.append((segment.stop, source_out))
+        check_handles(source, origin * unit, handles)
+        audio_start = round((origin * unit + source_in) * 1000000)
+        audio_filters.append(audio_filter(index, audio, audio_start, samples))
         sound = sound or bool(audio)
         mode = "静音" if mute else ("第一音轨" if audio else "无原声")
         print(f"{index + 1} · {source.name} 源 [{seconds(segment.start)}, {seconds(segment.stop)}) 秒"
               f" → 粗剪 [{seconds(duration)}, {seconds(stop)}) 秒 · {mode}")
+        if left or right:
+            origin_label = f"源 [{seconds(source_in)}, {seconds(source_out)}) 秒" if audio else "静音"
+            print(f"  声音 {origin_label} → 粗剪 [{seconds(audio_in)}, {seconds(audio_out)}) 秒")
         duration = stop
     times.append(round(duration * 1000000))
     if any(right <= left for left, right in zip(times, times[1:])):
@@ -119,11 +169,34 @@ def render(sources, graph, times, sound, path):
         raise ValueError("粗剪帧时间或片长与选段不符，未交付")
 
 
+def publish(temp, output, data, mute, offsets, sound):
+    receipt = record_path(output)
+    created = []
+    try:
+        with output.open("xb") as target:
+            created.append(output)
+            digest = fingerprint(temp, target)
+        if fingerprint(output) != digest:
+            raise ValueError("粗剪副本校验失败")
+        with receipt.open("x", encoding="utf-8") as stream:
+            created.append(receipt)
+            json.dump(make_record(digest, data, mute, offsets, sound), stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+    except (OSError, ValueError):
+        for path in reversed(created):
+            path.unlink(missing_ok=True)
+        raise
+    print(f"版本记录：{receipt}，请与粗剪和本次选片文件一起保留。")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path, help="选片.json 或单段的选段.json")
     parser.add_argument("sources", nargs="+", type=Path, help="依序指定每段原片")
-    parser.add_argument("--mute", action="store_true", help="仅输出画面，默认保留第一音轨")
+    sound_mode = parser.add_mutually_exclusive_group()
+    sound_mode.add_argument("--mute", action="store_true", help="仅输出画面，默认保留第一音轨")
+    sound_mode.add_argument("--audio-cut", nargs=2, action="append", default=[], metavar=("接点", "秒差"),
+                            help="移动声音切点：正数延续前段，负数提前听到后段；按接点重复指定")
     parser.add_argument("--confirm", help="确认此次选段与声音方案的核对码")
     parser.add_argument("--out", type=Path, help="不存在的 .mp4 文件，省略只核对")
     args = parser.parse_args()
@@ -131,7 +204,9 @@ def main():
         parser.error("另存粗剪需要同时指定 --confirm 和 --out")
     try:
         sources = [ordinary_path(path).absolute() for path in args.sources]
-        segments, token = load_plan(args.plan, sources, args.mute)
+        segments, data = read_plan(args.plan, sources)
+        offsets = audio_offsets(args.audio_cut, segments)
+        token = plan_token(data, args.mute, offsets)
         output = args.out
         if output:
             if args.confirm != token:
@@ -139,9 +214,13 @@ def main():
             if (ordinary_path(output).exists() or output.suffix.lower() != ".mp4"
                     or not output.parent.is_dir()):
                 raise ValueError("请在已有工作目录内另取一个未使用的 .mp4 文件名")
-        graph, times, sound = prepare(sources, segments, args.mute)
-        print(f"共 {len(times) - 1} 帧，{times[-1] / 1000000:.6f} 秒，"
-              + ("原声硬切，无声段补静音" if sound else "无音轨"))
+            if record_path(output).exists():
+                raise ValueError("同名版本记录已存在，请为粗剪另取文件名")
+        graph, times, sound = prepare(sources, segments, args.mute, offsets)
+        summary = "原声硬切，无声段补静音" if sound else "无音轨"
+        if args.audio_cut:
+            summary = "原声跨切，不混音；需试听两侧有无截断"
+        print(f"共 {len(times) - 1} 帧，{times[-1] / 1000000:.6f} 秒，{summary}")
         if not output:
             print(f"只核对，未剪片。确认顺序、接点与声音后才可另存。核对码：{token}")
             return
@@ -151,14 +230,7 @@ def main():
             for source, segment in zip(sources, segments):
                 if fingerprint(source) != segment.digest:
                     raise ValueError(f"粗剪期间原片已改变：{source.name}")
-            with temp.open("rb") as original, output.open("xb") as target:
-                try:
-                    shutil.copyfileobj(original, target)
-                    target.flush()
-                except OSError:
-                    target.close()
-                    output.unlink(missing_ok=True)
-                    raise
+            publish(temp, output, data, args.mute, offsets, sound)
         print(f"已另存粗剪：{output}。需看片核对接戏和节奏，不是定稿。")
     except (OSError, ValueError, ArithmeticError) as error:
         parser.error(str(error))
