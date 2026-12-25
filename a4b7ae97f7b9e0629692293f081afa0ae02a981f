@@ -1,0 +1,92 @@
+skills/shot-director/SKILL.md
+  4656f6a307b65a02 3,19-20
+skills/shot-director/scripts/assets.py
+  4656f6a307b65a02 1-157
+skills/shot-director/references/delivery.md
+  4656f6a307b65a02 11,26
+EVOLUTION.md
+  4656f6a307b65a02 9-10
+skills/shot-director/scripts/check.py
+  4656f6a307b65a02 7,117-132,148-149,156,168-170,184,187-188
+skills/shot-director/references/visual.md
+  4656f6a307b65a02 65
+skills/shot-director/references/continuity.md
+  4656f6a307b65a02 7,17,78
+skills/shot-director/references/migration.md
+  4656f6a307b65a02 19,26
+skills/shot-director/references/assets.md
+  4656f6a307b65a02 1-32
+README.md
+  4656f6a307b65a02 77,80-81,85,87,104
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "a4b7ae97f7b9e0629692293f081afa0ae02a981f",
+  "prompts": {
+    "4656f6a307b65a02": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aad2-9ea2-7703-8014-95484b20d35c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 252,
+      "total_deletions": 34,
+      "accepted_lines": 236,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/references/delivery.md": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 2
+        },
+        "skills/shot-director/references/continuity.md": {
+          "additions": 3,
+          "deletions": 3,
+          "accepted_lines": 3
+        },
+        "EVOLUTION.md": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        "README.md": {
+          "additions": 7,
+          "deletions": 4,
+          "accepted_lines": 7
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 3,
+          "deletions": 2,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/scripts/assets.py": {
+          "additions": 172,
+          "deletions": 15,
+          "accepted_lines": 157
+        },
+        "skills/shot-director/references/assets.md": {
+          "additions": 33,
+          "deletions": 1,
+          "accepted_lines": 32
+        },
+        "skills/shot-director/references/migration.md": {
+          "additions": 3,
+          "deletions": 1,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/scripts/check.py": {
+          "additions": 26,
+          "deletions": 5,
+          "accepted_lines": 26
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        }
+      }
+    }
+  }
+}
