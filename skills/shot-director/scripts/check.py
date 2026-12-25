@@ -4,6 +4,7 @@ import argparse
 import re
 from pathlib import Path
 
+from assets import lookup
 from production import Production, load
 
 
@@ -113,7 +114,22 @@ def check_timeline(book, errors, notes, affected):
         previous[caption.episode] = caption.end
 
 
-def next_action(book, blocked):
+def check_inputs(project, book, task, errors, notes):
+    for name in task.inputs:
+        required = book.tasks[name].detail.startswith("已归档")
+        try:
+            path = lookup(project, name)
+            if path is not None:
+                notes.append(f"本镜输入「{name}」：{path.relative_to(project).as_posix()}")
+            elif required:
+                errors.append(f"「{name}」标为已归档但缺少索引，请找回原版")
+            else:
+                notes.append(f"本镜输入「{name}」：未查到归档，请核对持有情况")
+        except (OSError, ValueError) as error:
+            errors.append(f"本镜输入「{name}」：{error}")
+
+
+def next_action(book, blocked, project, errors, notes):
     waiting = []
     for name, task in book.tasks.items():
         if task.status in ("可用", "停用"):
@@ -129,13 +145,15 @@ def next_action(book, blocked):
         elif task.kind == "视频" and book.origins[name] in blocked:
             waiting.append(f"{label}：先核对视频余量")
         else:
+            if project is not None:
+                check_inputs(project, book, task, errors, notes)
             return "下一步：" + label + (f"；另有待处理：{waiting[0]}" if waiting else "")
     if waiting:
         return "待处理：" + waiting[0]
     return "没有待做任务，请核对剪辑与收场；不代表成片通过。"
 
 
-def inspect(book, impact=None, resume=False):
+def inspect(book, impact=None, resume=False, project=None):
     errors, notes = list(book.errors), []
     affected = set() if impact is None else {impact}
     check_tasks(book, errors, notes, affected)
@@ -147,7 +165,9 @@ def inspect(book, impact=None, resume=False):
             notes.append("需复核的任务：" + "、".join(name for name in book.tasks if name in affected))
     check_timeline(book, errors, notes, affected)
     if resume and not errors:
-        notes.append(next_action(book, blocked))
+        action = next_action(book, blocked, project, errors, notes)
+        if not errors:
+            notes.append(action)
     return errors, notes
 
 
@@ -161,10 +181,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("table", type=Path, help="制作表.md 或剧目目录")
     parser.add_argument("--impact", metavar="任务名", help="按表内依赖追踪受影响的任务和镜头")
-    parser.add_argument("--resume", action="store_true", help="查找依赖就绪的下一项或待确认结果")
+    parser.add_argument("--resume", action="store_true", help="找下一项或待确认结果；传剧目目录时核对下一项的归档输入")
     args = parser.parse_args()
     try:
-        errors, notes = inspect(load(args.table), args.impact, args.resume)
+        project = args.table if args.table.is_dir() else None
+        errors, notes = inspect(load(args.table), args.impact, args.resume, project)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     for error in errors:
