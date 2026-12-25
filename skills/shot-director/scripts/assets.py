@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
 
 
@@ -58,38 +59,66 @@ def fingerprint(path, output=None):
 def read_index(project, name, index):
     if not index.is_file():
         raise ValueError(f"{name}：索引不是普通文件")
-    record = json.loads(index.read_text(encoding="utf-8"))
+    record = json.loads(index.read_text(encoding="utf-8"), parse_float=Fraction)
     if (not isinstance(record, dict) or record.get("短名") != name
             or not isinstance(record.get("原名"), str)
             or not isinstance(record.get("SHA256"), str)):
         raise ValueError(f"{name}：索引与版本不符")
     path = media_path(project, record.get("分类"), name, record["原名"])
-    return path, record["SHA256"]
+    return path, record
 
 
-def lookup(project, name):
+def resolve(path, record):
+    if path.exists():
+        if fingerprint(path) != record["SHA256"]:
+            raise ValueError(f"{record['短名']}：副本内容已变，请核对原件")
+        return path
+    if path.parent.is_dir():
+        for candidate in sorted(path.parent.iterdir()):
+            if (candidate.name.startswith(".") or candidate.suffix.lower() != path.suffix.lower()
+                    or candidate.is_symlink() or not candidate.is_file()):
+                continue
+            size = candidate.stat().st_size
+            if size and size == record.get("字节数", size) and fingerprint(candidate) == record["SHA256"]:
+                return candidate
+    return None
+
+
+def indexed(project, name):
     if not valid_name(name):
         return None
     index = index_path(project, name)
     if not index.exists():
         return None
-    path, expected = read_index(project, name, index)
-    if fingerprint(path) != expected:
-        raise ValueError(f"{name}：副本内容已变，请核对原件")
-    return path
+    return read_index(project, name, index)
 
 
-def archive(project, group, name, source):
+def lookup(project, name, entry=None):
+    entry = entry or indexed(project, name)
+    if not entry:
+        return None
+    path, record = entry
+    found = resolve(path, record)
+    if found is None:
+        raise ValueError(f"素材缺失：{path}")
+    return found
+
+
+def archive(project, group, name, source, closing=None):
     index = index_path(project, name)
     target = media_path(project, group, name, source.name)
     ordinary_path(source)
     expected = None
     if index.exists():
-        existing, expected = read_index(project, name, index)
+        existing, record = read_index(project, name, index)
+        expected = record["SHA256"]
+        if closing is not None and record.get("收场") != closing:
+            raise ValueError(f"{name} 已归档，请为本次收场另起短名")
         if existing != target or fingerprint(source) != expected:
             raise ValueError(f"{name} 已归档，请为不同版本另起短名")
-        if existing.exists():
-            return lookup(project, name)
+        found = resolve(existing, record)
+        if found is not None:
+            return found
     if not source.is_file() or not source.stat().st_size:
         raise ValueError(f"请提供非空本地媒体文件：{source}")
 
@@ -104,10 +133,13 @@ def archive(project, group, name, source):
             raise ValueError(f"{name}：副本校验失败")
         if expected is not None:
             return target
-        record = {"短名": name, "分类": group, "原名": source.name, "SHA256": digest}
+        record = {"短名": name, "分类": group, "原名": source.name, "SHA256": digest,
+                  "字节数": target.stat().st_size}
+        if closing is not None:
+            record["收场"] = closing
         with index.open("x", encoding="utf-8") as stream:
             created.append(index)
-            json.dump(record, stream, ensure_ascii=False, indent=2)
+            json.dump(record, stream, ensure_ascii=False, indent=2, default=float)
             stream.write("\n")
     except (OSError, ValueError):
         for path in reversed(created):

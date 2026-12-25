@@ -4,8 +4,9 @@ import argparse
 import re
 from pathlib import Path
 
-from assets import lookup
+from assets import indexed, lookup
 from production import Production, load
+from wrap import resume as resume_closing
 
 
 def check_tasks(book, errors, notes, affected):
@@ -118,7 +119,11 @@ def check_inputs(project, book, task, errors, notes):
     for name in task.inputs:
         required = book.tasks[name].detail.startswith("已归档")
         try:
-            path = lookup(project, name)
+            entry = indexed(project, name)
+            if book.tasks[name].detail.startswith("已归档收场") or (entry and "收场" in entry[1]):
+                resume_closing(project, name, notes, task=book.tasks[name], entry=entry)
+                continue
+            path = lookup(project, name, entry) if entry else None
             if path is not None:
                 notes.append(f"本镜输入「{name}」：{path.relative_to(project).as_posix()}")
             elif required:
@@ -153,7 +158,30 @@ def next_action(book, blocked, project, errors, notes):
     return "没有待做任务，请核对剪辑与收场；不代表成片通过。"
 
 
-def inspect(book, impact=None, resume=False, project=None):
+def recall_repairs(book, issue, resume, errors, notes):
+    topics = {}
+    for repair in book.repairs:
+        if repair.source not in book.tasks:
+            errors.append(f"{repair.location}：返修来源任务「{repair.source}」不存在")
+            continue
+        topics.setdefault(repair.issue, []).append(repair)
+    if issue is None:
+        if resume and topics:
+            names = [name + ("（仅演练）" if all(item.outcome == "演练" for item in cases) else "")
+                     for name, cases in topics.items()]
+            notes.append("本剧返修记录（--recall 问题名）：" + "、".join(names))
+        return
+    if issue not in topics:
+        notes.append(f"本次读取范围内没有「{issue}」的返修记录")
+        return
+    notes.append(f"返修复盘「{issue}」：先比对本镜条件；剪入不等于有效，演练不作实拍依据。")
+    for repair in sorted(topics[issue], key=lambda item: item.outcome == "演练"):
+        notes.append(f"{repair.location} · {repair.source} · {repair.outcome} / 采用：{repair.adoption}\n"
+                     f"  条件：{repair.conditions}；偏差：{repair.failure}\n"
+                     f"  改法：{repair.change}；复核：{repair.evidence}")
+
+
+def inspect(book, impact=None, resume=False, project=None, recall=None):
     errors, notes = list(book.errors), []
     affected = set() if impact is None else {impact}
     check_tasks(book, errors, notes, affected)
@@ -164,6 +192,7 @@ def inspect(book, impact=None, resume=False, project=None):
         else:
             notes.append("需复核的任务：" + "、".join(name for name in book.tasks if name in affected))
     check_timeline(book, errors, notes, affected)
+    recall_repairs(book, recall, resume, errors, notes)
     if resume and not errors:
         action = next_action(book, blocked, project, errors, notes)
         if not errors:
@@ -182,10 +211,11 @@ def main():
     parser.add_argument("table", type=Path, help="制作表.md 或剧目目录")
     parser.add_argument("--impact", metavar="任务名", help="按表内依赖追踪受影响的任务和镜头")
     parser.add_argument("--resume", action="store_true", help="找下一项或待确认结果；传剧目目录时核对下一项的归档输入")
+    parser.add_argument("--recall", metavar="问题名", help="按问题名核对本剧历次返修结果和适用条件")
     args = parser.parse_args()
     try:
         project = args.table if args.table.is_dir() else None
-        errors, notes = inspect(load(args.table), args.impact, args.resume, project)
+        errors, notes = inspect(load(args.table), args.impact, args.resume, project, args.recall)
     except (OSError, ValueError) as error:
         parser.error(str(error))
     for error in errors:

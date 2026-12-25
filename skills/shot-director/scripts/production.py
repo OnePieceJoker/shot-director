@@ -39,6 +39,19 @@ class Caption:
     text: str
 
 
+@dataclass
+class Repair:
+    issue: str
+    source: str
+    conditions: str
+    failure: str
+    change: str
+    evidence: str
+    outcome: str
+    adoption: str
+    location: str
+
+
 def table(lines, title, columns, errors, extra=""):
     heading = "## " + title
     fields = columns.split()
@@ -71,6 +84,28 @@ def table(lines, title, columns, errors, extra=""):
     yield from rows[2:]
 
 
+def read_repairs(lines, label, errors):
+    columns = "问题 来源任务 适用条件 失败依据 改法 复核依据 结果 采用"
+    if not any(line.startswith("|") and "来源任务" in line and "复核依据" in line for line in lines):
+        return
+    unknown = {"无", "未知", "待核", "未核验", "?", "？", "-"}
+    for number, cells in table(lines, "返修复盘", columns, errors):
+        repair = Repair(*cells, f"{label}:{number}")
+        if not all(cells):
+            errors.append(f"第 {number} 行：返修复盘不能留空，未核实的结果记待核")
+        elif repair.outcome not in ("有效", "无效", "待核", "演练"):
+            errors.append(f"第 {number} 行：返修结果应为有效、无效、待核或演练")
+        elif repair.adoption not in ("已剪入", "未剪入", "未知"):
+            errors.append(f"第 {number} 行：采用情况应为已剪入、未剪入或未知")
+        elif repair.outcome == "演练" and repair.adoption != "未知":
+            errors.append(f"第 {number} 行：演练不记实际采用，采用填未知")
+        elif repair.outcome in ("有效", "无效") and unknown.intersection(
+                (repair.conditions, repair.failure, repair.change, repair.evidence)):
+            errors.append(f"第 {number} 行：缺少条件、偏差、改法或复核依据，结果应记待核")
+        else:
+            yield repair
+
+
 def read_limit(lines, key, errors):
     limits = [line for line in lines if line.startswith(key)]
     if not limits:
@@ -92,6 +127,7 @@ class Production:
     episodes: dict = field(default_factory=dict)
     errors: list = field(default_factory=list)
     limit: Optional[int] = None
+    repairs: list = field(default_factory=list)
 
     def add(self, text, label="制作表", episode=None):
         lines = [line.strip() for line in text.splitlines()]
@@ -104,6 +140,7 @@ class Production:
                 continue
             self.tasks[task.name] = task
             self.origins[task.name] = label
+        self.repairs.extend(read_repairs(lines, label, errors))
         timeline = table(lines, "时间线", "集 镜号 起秒 止秒 画面", errors, "动作 声音与切点")
         captions = table(lines, "字幕", "集 起秒 止秒 字幕", errors)
         for rows, offset, kind, target in (

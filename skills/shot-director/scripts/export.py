@@ -2,12 +2,35 @@
 
 import argparse
 import base64
+import hashlib
 from collections import Counter
 from html import escape
 from pathlib import Path
 
 from check import inspect
 from production import load
+
+
+PLAYER = """<dialog aria-label="动态分镜预演">
+  <div class="player-head">
+    <strong id="episode"></strong><span>静帧预演 · 无声</span>
+    <button id="close" aria-label="关闭预演">关闭 ✕</button>
+  </div>
+  <div class="stage">
+    <div id="frame"></div>
+    <div id="notes"></div>
+  </div>
+  <div id="caption"></div>
+  <div class="transport">
+    <input type="range" min="0" step="1" value="0" aria-label="本集进度">
+    <div class="controls">
+      <button id="previous">上一镜</button>
+      <button id="play">暂停</button>
+      <button id="next">下一镜</button>
+      <span id="clock"></span>
+    </div>
+  </div>
+</dialog>"""
 
 
 def timestamp(seconds):
@@ -60,10 +83,15 @@ def board(book, title, folder=None):
         episodes.setdefault(shot.episode, []).append(shot)
     images = stills(folder, Counter(shot.source for shot in book.shots))
     styles = Path(__file__).with_name("board.css").read_text(encoding="utf-8")
+    script = Path(__file__).with_name("board.js").read_text(encoding="utf-8")
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
+    captions = {}
+    for cue in book.captions:
+        captions.setdefault(cue.episode, []).append(cue)
     parts = [
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">""",
+        f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{digest}'">""",
         f'<title>{escape(title)} · 分镜预览</title><style>{styles}</style><body><main>',
         '<header><small>SHOT DIRECTOR　/　分镜预览</small>',
         f'<h1>{escape(title)}</h1><p>{len(episodes)} 集　·　{len(book.shots)} 段画面　·　'
@@ -73,15 +101,17 @@ def board(book, title, folder=None):
         parts.append(f'<a href="#episode-{index}">第 {escape(episode)} 集</a>')
     parts.append('<a href="#assets">素材索引</a></nav>')
     for index, (episode, shots) in enumerate(episodes.items()):
-        parts.append(f'<section id="episode-{index}"><h2>第 {escape(episode)} 集'
-                     f'<span>{shots[-1].end} 秒　/　{len(shots)} 镜</span></h2><div class="track">')
+        parts.append(f'<section id="episode-{index}" data-duration="{int(shots[-1].end * 1000)}">'
+                     f'<h2><b>第 {escape(episode)} 集</b>'
+                     f'<span>{shots[-1].end} 秒　/　{len(shots)} 镜</span>'
+                     '<button class="preview" hidden>▶　播放预演</button></h2><div class="track">')
         for shot in shots:
             parts.append(f'<i style="flex:{shot.end - shot.start}"></i>')
         parts.append('</div><div class="grid">')
         for shot in shots:
             task = book.tasks[shot.source]
             state = "ready" if task.status == "可用" else "plan"
-            parts.append(f'<article><div class="top"><b>镜 {escape(shot.number)}</b>'
+            parts.append(f'<article data-start="{int(shot.start * 1000)}"><div class="top"><b>镜 {escape(shot.number)}</b>'
                          f'<time>{shot.start} – {shot.end} 秒</time></div>')
             if shot.source in images:
                 parts.append(f'<img alt="{escape(shot.source)}" src="{images[shot.source]}">')
@@ -90,13 +120,18 @@ def board(book, title, folder=None):
             if shot.sound:
                 parts.append(f'<aside>{escape(shot.sound)}</aside>')
             parts.append('</article>')
-        parts.append('</div></section>')
+        parts.append('</div>')
+        for cue in captions.get(episode, []):
+            parts.append(f'<span hidden data-start="{int(cue.start * 1000)}" data-end="{int(cue.end * 1000)}">'
+                         f'{escape(cue.text)}</span>')
+        parts.append('</section>')
     parts.append('<section id="assets"><h2>素材索引</h2>')
     for task in book.tasks.values():
         parts.append(f'<div class="asset"><b>{escape(task.name)}</b>'
                      f'<span>{escape(task.kind)} · {escape(task.status)}</span>'
                      f'<span>来源：{escape(task.sources)}</span><span>{escape(task.detail)}</span></div>')
-    parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer></main></body></html>')
+    parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer></main>')
+    parts.append(f'{PLAYER}<script>{script}</script></body></html>')
     return "\n".join(parts)
 
 
