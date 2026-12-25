@@ -1,0 +1,182 @@
+skills/shot-director/references/production-craft.md
+  50735ea002003373 49,63-70
+skills/shot-director/references/generation.md
+  50735ea002003373 22-23,38,40
+skills/shot-director/references/review.md
+  50735ea002003373 22
+skills/shot-director/references/continuity.md
+  50735ea002003373 68-69,74-91
+skills/shot-director/scripts/board.css
+  50735ea002003373 15-37,56-62,65
+skills/shot-director/SKILL.md
+  50735ea002003373 3,19-20,46
+skills/shot-director/references/roughcut.md
+  50735ea002003373 1-26
+skills/shot-director/references/export.md
+  50735ea002003373 3,26-33,43
+skills/shot-director/scripts/export.py
+  50735ea002003373 5,14-35,86-90,94,104-107,114,123-127,133-134
+skills/shot-director/references/series.md
+  50735ea002003373 9,15-26
+README.md
+  50735ea002003373 3,23-26,69,83,87-91,108-109
+skills/shot-director/scripts/board.js
+  50735ea002003373 1-117
+skills/shot-director/scripts/roughcut.py
+  50735ea002003373 1-168
+skills/shot-director/scripts/wrap.py
+  50735ea002003373 1-130
+skills/shot-director/scripts/check.py
+  50735ea002003373 7,9,122-126,161-184,195,214,218
+skills/shot-director/scripts/production.py
+  50735ea002003373 42-54,87-108,130,143
+EVOLUTION.md
+  50735ea002003373 7,9,19,21,43,45-50
+skills/shot-director/references/story.md
+  50735ea002003373 39-41
+skills/shot-director/scripts/assets.py
+  50735ea002003373 6,62,68,71-87,93-104,107,113-116,119-121,136-139,142
+skills/shot-director/scripts/footage.py
+  50735ea002003373 1-188
+skills/shot-director/references/assets.md
+  50735ea002003373 8,23,27-42,48
+skills/shot-director/scripts/takes.py
+  50735ea002003373 1-180
+skills/shot-director/references/footage.md
+  50735ea002003373 1-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "c06382db7eb17571e953cdaf98b5a84692305ae0",
+  "prompts": {
+    "50735ea002003373": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aadf-096e-7910-8a63-dafee7dd74dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 1302,
+      "total_deletions": 198,
+      "accepted_lines": 1157,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/scripts/board.js": {
+          "additions": 125,
+          "deletions": 8,
+          "accepted_lines": 117
+        },
+        "skills/shot-director/scripts/footage.py": {
+          "additions": 224,
+          "deletions": 36,
+          "accepted_lines": 188
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 5,
+          "deletions": 1,
+          "accepted_lines": 5
+        },
+        "skills/shot-director/scripts/wrap.py": {
+          "additions": 141,
+          "deletions": 11,
+          "accepted_lines": 130
+        },
+        "README.md": {
+          "additions": 15,
+          "deletions": 12,
+          "accepted_lines": 15
+        },
+        "skills/shot-director/references/footage.md": {
+          "additions": 47,
+          "accepted_lines": 47
+        },
+        "EVOLUTION.md": {
+          "additions": 25,
+          "deletions": 15,
+          "accepted_lines": 13
+        },
+        "skills/shot-director/scripts/export.py": {
+          "additions": 41,
+          "deletions": 6,
+          "accepted_lines": 41
+        },
+        "skills/shot-director/references/roughcut.md": {
+          "additions": 26,
+          "accepted_lines": 26
+        },
+        "skills/shot-director/references/assets.md": {
+          "additions": 19,
+          "deletions": 3,
+          "accepted_lines": 19
+        },
+        "skills/shot-director/scripts/board.css": {
+          "additions": 32,
+          "deletions": 2,
+          "accepted_lines": 31
+        },
+        "skills/shot-director/scripts/roughcut.py": {
+          "additions": 191,
+          "deletions": 23,
+          "accepted_lines": 168
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 5,
+          "deletions": 3,
+          "accepted_lines": 4
+        },
+        "skills/shot-director/references/story.md": {
+          "additions": 5,
+          "deletions": 3,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/scripts/check.py": {
+          "additions": 38,
+          "deletions": 8,
+          "accepted_lines": 34
+        },
+        "skills/shot-director/references/review.md": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/references/production-craft.md": {
+          "additions": 9,
+          "deletions": 2,
+          "accepted_lines": 9
+        },
+        "skills/shot-director/scripts/production.py": {
+          "additions": 52,
+          "deletions": 15,
+          "accepted_lines": 37
+        },
+        "skills/shot-director/references/export.md": {
+          "additions": 10,
+          "deletions": 2,
+          "accepted_lines": 10
+        },
+        "skills/shot-director/scripts/assets.py": {
+          "additions": 47,
+          "deletions": 15,
+          "accepted_lines": 45
+        },
+        "skills/shot-director/references/continuity.md": {
+          "additions": 20,
+          "deletions": 1,
+          "accepted_lines": 20
+        },
+        "skills/shot-director/references/series.md": {
+          "additions": 21,
+          "deletions": 8,
+          "accepted_lines": 14
+        },
+        "skills/shot-director/scripts/takes.py": {
+          "additions": 202,
+          "deletions": 22,
+          "accepted_lines": 180
+        }
+      }
+    }
+  }
+}
