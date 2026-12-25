@@ -7,6 +7,7 @@ const clock = player.querySelector("#clock");
 const play = player.querySelector("#play");
 const previous = player.querySelector("#previous");
 const next = player.querySelector("#next");
+const screening = document.body.classList.contains("screening");
 
 let shots, cues, duration, current, origin, request;
 
@@ -20,13 +21,16 @@ function showShot(index) {
   current = index;
   const card = shots[index].element;
   const image = card.querySelector("img");
-  notes.replaceChildren(...Array.from(card.querySelectorAll(".top, h3, p, aside"),
-    element => element.cloneNode(true)));
-  notes.scrollTop = 0;
+  if (!screening) {
+    notes.replaceChildren(...Array.from(card.querySelectorAll(".top, h3, p, aside"),
+      element => element.cloneNode(true)));
+    notes.scrollTop = 0;
+  }
   function placeholder(message) {
     const label = document.createElement("small");
-    label.textContent = message;
-    frame.replaceChildren(label, notes.querySelector("p"));
+    label.textContent = screening ? "画面缺失" : message;
+    frame.replaceChildren(label);
+    if (!screening) frame.append(notes.querySelector("p"));
     frame.scrollTop = 0;
   }
   if (image) {
@@ -51,7 +55,9 @@ function render(position) {
   const active = index === -1 ? shots.length - 1 : index - 1;
   if (active !== current) showShot(active);
   const cue = cues.find(item => item.start <= position && position < item.end);
-  const text = cue ? cue.element.textContent : "";
+  const finished = screening && position === duration;
+  caption.classList.toggle("question", finished);
+  const text = finished ? "刚才发生了什么？你是从哪里看出来的？" : cue?.element.textContent ?? "";
   if (caption.textContent !== text) caption.textContent = text;
 }
 

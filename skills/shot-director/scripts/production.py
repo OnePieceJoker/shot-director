@@ -6,6 +6,9 @@ from decimal import Decimal
 from typing import Optional
 
 
+SECONDS = re.compile(r"[0-9]{1,9}(?:\.[0-9]{1,3})?")
+
+
 @dataclass
 class Task:
     name: str
@@ -37,6 +40,19 @@ class Caption:
     start: Decimal
     end: Decimal
     text: str
+
+
+def caption_parts(episode, start, end, text, tail="", reveal=""):
+    if not tail and not reveal:
+        return [Caption(episode, start, end, text)]
+    if not tail or not reveal:
+        raise ValueError("后段原文和揭晓秒须同时填写或同时留空")
+    if not text.endswith(tail) or text == tail:
+        raise ValueError("后段原文须与字幕末尾逐字一致（含标点），并保留非空前段")
+    if not SECONDS.fullmatch(reveal) or not start < Decimal(reveal) < end:
+        raise ValueError("揭晓秒须在本句起止之间，最多三位小数")
+    split = Decimal(reveal)
+    return [Caption(episode, start, split, text[:-len(tail)]), Caption(episode, split, end, tail)]
 
 
 @dataclass
@@ -142,7 +158,7 @@ class Production:
             self.origins[task.name] = label
         self.repairs.extend(read_repairs(lines, label, errors))
         timeline = table(lines, "时间线", "集 镜号 起秒 止秒 画面", errors, "动作 声音与切点")
-        captions = table(lines, "字幕", "集 起秒 止秒 字幕", errors)
+        captions = table(lines, "字幕", "集 起秒 止秒 字幕", errors, "后段原文 揭晓秒")
         for rows, offset, kind, target in (
             (timeline, 2, Shot, self.shots), (captions, 1, Caption, self.captions)
         ):
@@ -155,11 +171,17 @@ class Production:
                     if owner != (label, cells[0]):
                         errors.append(f"第 {number} 行：同集时间线已记为 {owner[0]} 中的 {owner[1]} 集")
                 times = cells[offset:offset + 2]
-                if not all(re.fullmatch(r"[0-9]{1,9}(?:\.[0-9]{1,3})?", value) for value in times):
+                if not all(SECONDS.fullmatch(value) for value in times):
                     errors.append(f"第 {number} 行：起秒、止秒须为非负数字，最多三位小数")
                     continue
                 cells[offset:offset + 2] = map(Decimal, times)
-                target.append(kind(*cells))
+                if kind is Caption:
+                    try:
+                        target.extend(caption_parts(*cells))
+                    except ValueError as error:
+                        errors.append(f"第 {number} 行：{error}")
+                else:
+                    target.append(kind(*cells))
         self.errors.extend(f"{label}：{error}" for error in errors)
 
 

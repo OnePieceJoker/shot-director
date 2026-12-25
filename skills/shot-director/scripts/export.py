@@ -1,4 +1,4 @@
-"""从已校验的制作表创建离线分镜页或单集 SRT，不覆盖已有文件。"""
+"""从已校验的制作表创建离线分镜页、单集观众试看或 SRT，不覆盖已有文件。"""
 
 import argparse
 import base64
@@ -75,6 +75,56 @@ def stills(folder, sources):
     return images
 
 
+def page(title, parts, mode):
+    styles = Path(__file__).with_name("board.css").read_text(encoding="utf-8")
+    script = Path(__file__).with_name("board.js").read_text(encoding="utf-8")
+    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
+    return "\n".join([
+        '<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width,initial-scale=1">',
+        f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{digest}'">""",
+        f'<title>{escape(title)}</title><style>{styles}</style><body class="{mode}"><main>',
+        *parts,
+        f'</main>{PLAYER}<script>{script}</script></body></html>',
+    ])
+
+
+def caption_tags(cues):
+    for cue in cues:
+        yield (f'<span hidden data-start="{int(cue.start * 1000)}" data-end="{int(cue.end * 1000)}">'
+               f'{escape(cue.text)}</span>')
+
+
+def screening(book, episode, folder=None):
+    shots = [shot for shot in book.shots if shot.episode == episode]
+    if not shots:
+        raise ValueError(f"没有第 {episode} 集的时间线，请核对集号")
+    images = stills(folder, Counter(shot.source for shot in shots))
+    cues = [cue for cue in book.captions if cue.episode == episode]
+    if not images and not cues:
+        raise ValueError("本集没有剧照或字幕，无法试看；查看动作说明请用 --board")
+    parts = [
+        '<header><small>SHOT DIRECTOR　/　观众试看</small><h1>无声预演</h1>',
+        '<p>请先从头看一遍，不暂停、不回看。</p></header>',
+        f'<section data-duration="{int(shots[-1].end * 1000)}">',
+        '<h2><b>静帧试看</b><button class="preview" hidden>▶　开始试看</button></h2>',
+        '<noscript>请启用 JavaScript 后试看。</noscript>',
+    ]
+    if not images:
+        parts.append('<p>仅有字幕，不能判断画面。</p>')
+    elif any(shot.source not in images for shot in shots):
+        parts.append('<p>部分画面缺失，空缺不代表剧情留白。</p>')
+    parts.append('<div hidden>')
+    for shot in shots:
+        parts.append(f'<article data-start="{int(shot.start * 1000)}">')
+        if shot.source in images:
+            parts.append(f'<img alt="" src="{images[shot.source]}">')
+        parts.append('</article>')
+    parts.extend(caption_tags(cues))
+    parts.append('</div></section>')
+    return page("观众试看", parts, "screening")
+
+
 def board(book, title, folder=None):
     if not book.shots:
         raise ValueError("分镜预览需要时间线")
@@ -82,17 +132,10 @@ def board(book, title, folder=None):
     for shot in book.shots:
         episodes.setdefault(shot.episode, []).append(shot)
     images = stills(folder, Counter(shot.source for shot in book.shots))
-    styles = Path(__file__).with_name("board.css").read_text(encoding="utf-8")
-    script = Path(__file__).with_name("board.js").read_text(encoding="utf-8")
-    digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
     captions = {}
     for cue in book.captions:
         captions.setdefault(cue.episode, []).append(cue)
     parts = [
-        '<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
-        '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        f"""<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'sha256-{digest}'">""",
-        f'<title>{escape(title)} · 分镜预览</title><style>{styles}</style><body><main>',
         '<header><small>SHOT DIRECTOR　/　分镜预览</small>',
         f'<h1>{escape(title)}</h1><p>{len(episodes)} 集　·　{len(book.shots)} 段画面　·　'
         f'{len(book.tasks)} 项素材</p></header><nav>',
@@ -121,18 +164,15 @@ def board(book, title, folder=None):
                 parts.append(f'<aside>{escape(shot.sound)}</aside>')
             parts.append('</article>')
         parts.append('</div>')
-        for cue in captions.get(episode, []):
-            parts.append(f'<span hidden data-start="{int(cue.start * 1000)}" data-end="{int(cue.end * 1000)}">'
-                         f'{escape(cue.text)}</span>')
+        parts.extend(caption_tags(captions.get(episode, [])))
         parts.append('</section>')
     parts.append('<section id="assets"><h2>素材索引</h2>')
     for task in book.tasks.values():
         parts.append(f'<div class="asset"><b>{escape(task.name)}</b>'
                      f'<span>{escape(task.kind)} · {escape(task.status)}</span>'
                      f'<span>来源：{escape(task.sources)}</span><span>{escape(task.detail)}</span></div>')
-    parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer></main>')
-    parts.append(f'{PLAYER}<script>{script}</script></body></html>')
-    return "\n".join(parts)
+    parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer>')
+    return page(f"{title} · 分镜预览", parts, "board")
 
 
 def main():
@@ -140,6 +180,7 @@ def main():
     parser.add_argument("table", type=Path, help="制作表文件或剧目目录")
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--board", type=Path, metavar="预览.html")
+    mode.add_argument("--screening", nargs=2, metavar=("集号", "试看.html"))
     mode.add_argument("--srt", nargs=2, metavar=("集号", "字幕.srt"))
     parser.add_argument("--title", help="分镜页标题")
     parser.add_argument("--stills", type=Path, help="可选：嵌入指定目录中与画面任务同名的剧照")
@@ -153,9 +194,16 @@ def main():
             output = args.board
             content = board(book, args.title or args.table.stem, args.stills)
             suffix = ".html"
+        elif args.screening:
+            if args.title is not None:
+                raise ValueError("观众试看不带剧名，请去掉 --title")
+            episode, filename = args.screening
+            output = Path(filename)
+            content = screening(book, episode, args.stills)
+            suffix = ".html"
         else:
             if args.stills or args.title:
-                raise ValueError("--stills 和 --title 只适用于分镜页")
+                raise ValueError("字幕导出不使用 --stills 或 --title")
             episode, filename = args.srt
             output = Path(filename)
             content = subtitles(book, episode)

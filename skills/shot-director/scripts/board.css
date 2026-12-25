@@ -33,6 +33,11 @@ dialog button { background: #2d514b; }
 #notes aside { color: #b9d2cd; }
 #caption { display: grid; place-items: center; min-height: 4.6rem; padding: .4rem 1rem; font-size: clamp(1rem, 3vw, 1.3rem); font-weight: 600; text-align: center; background: #081514; }
 .transport { padding: .5rem 1.2rem 1rem; }
+.screening main { max-width: 40rem; }
+.screening .stage { grid-template-columns: 1fr; }
+.screening #notes { display: none; }
+.screening #frame { height: min(57vh, 640px); }
+.screening #caption.question { color: #f5ca91; background: #162c2a; }
 .transport input { display: block; width: 100%; margin: 0 0 .5rem; height: 1.6rem; accent-color: #f5ca91; cursor: pointer; }
 #clock { margin-left: auto; font: .9rem monospace; color: #d6e2df; }
 .track { height: .45rem; display: flex; gap: 3px; margin-bottom: 1rem; }

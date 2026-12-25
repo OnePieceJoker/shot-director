@@ -43,6 +43,6 @@ description: 中文短剧导演。用于原创短片、单元剧、小说改编�
 - [模型输入差异](references/models.md)：明确模型、版本或参考素材绑定方式时按需读；不能从平台名推定模型。
 - [对标与审查](references/review.md)：拆片、审稿或定稿时读。区分可验证的问题、审美建议和无法判断的部分。
 - [交付与返修](references/delivery.md)：引导或批量交付、审片、抢救和交接。
-- [分镜页和字幕](references/export.md)：用户要求动态分镜预演、附剧照、导出字幕或交接剪辑时读。生成前想先试节奏，可用文字和已有图按集播放，不必先出视频。
+- [分镜页和字幕](references/export.md)：动态预演、观众试看、附剧照、导出字幕或交接剪辑时读。自己排戏可用文字占位；给没看过剧本的人试效果，单独导出不带导演提示的单集试看页。
 
 示范按需参考：[同一场戏的两种揭晓](examples/reveal.md)、[从点子开拍](examples/story.md)、[三集短故事与跨集返修](examples/series.md)、[真人对白反应镜](examples/office.md)、[纸雕悬疑批量示例](examples/paper.md)。示例不覆盖用户当前素材、生成偏好和分工。
