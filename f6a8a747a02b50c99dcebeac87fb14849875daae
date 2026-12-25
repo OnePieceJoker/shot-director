@@ -1,0 +1,133 @@
+skills/shot-director/references/export.md
+  45f0564b8d7205d5 53-66
+  50735ea002003373 26-44
+skills/shot-director/examples/office.md
+  50735ea002003373 76-110
+skills/shot-director/scripts/export.py
+  39ceca73690435c8 203
+  45f0564b8d7205d5 1,78-127,167,174-175,183,197-202,206
+EVOLUTION.md
+  50735ea002003373 34,46,93
+  45f0564b8d7205d5 13-33,48,92
+README.md
+  50735ea002003373 117
+skills/shot-director/scripts/board.js
+  45f0564b8d7205d5 10,24-28,31-33,58-60
+skills/shot-director/references/review.md
+  50735ea002003373 28-30
+skills/shot-director/scripts/production.py
+  50735ea002003373 9-11,45-55,161,174,178-184
+skills/shot-director/SKILL.md
+  45f0564b8d7205d5 46
+skills/shot-director/scripts/board.css
+  45f0564b8d7205d5 36-40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "f6a8a747a02b50c99dcebeac87fb14849875daae",
+  "prompts": {
+    "39ceca73690435c8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abe4-9638-7a33-98be-9fa0187a1f45",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 142,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/scripts/export.py": {
+          "accepted_lines": 39
+        },
+        "skills/shot-director/scripts/board.js": {
+          "accepted_lines": 6
+        },
+        "skills/shot-director/scripts/board.css": {
+          "accepted_lines": 5
+        },
+        "EVOLUTION.md": {
+          "accepted_lines": 49
+        },
+        "skills/shot-director/references/review.md": {
+          "accepted_lines": 2
+        },
+        "skills/shot-director/references/export.md": {
+          "accepted_lines": 19
+        },
+        "skills/shot-director/scripts/production.py": {
+          "accepted_lines": 22
+        }
+      }
+    },
+    "45f0564b8d7205d5": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2abb1-cb3c-7040-921c-5a4f6751dc68",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 120,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/scripts/board.css": {
+          "accepted_lines": 5
+        },
+        "skills/shot-director/scripts/board.js": {
+          "accepted_lines": 12
+        },
+        "skills/shot-director/references/export.md": {
+          "accepted_lines": 14
+        },
+        "skills/shot-director/scripts/export.py": {
+          "accepted_lines": 63
+        },
+        "EVOLUTION.md": {
+          "accepted_lines": 25
+        },
+        "skills/shot-director/SKILL.md": {
+          "accepted_lines": 1
+        }
+      }
+    },
+    "50735ea002003373": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aadf-096e-7910-8a63-dafee7dd74dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 86,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "README.md": {
+          "accepted_lines": 1
+        },
+        "skills/shot-director/examples/office.md": {
+          "accepted_lines": 35
+        },
+        "skills/shot-director/references/export.md": {
+          "accepted_lines": 19
+        },
+        "EVOLUTION.md": {
+          "accepted_lines": 3
+        },
+        "skills/shot-director/references/review.md": {
+          "accepted_lines": 3
+        },
+        "skills/shot-director/scripts/production.py": {
+          "accepted_lines": 25
+        }
+      }
+    }
+  }
+}
