@@ -1,0 +1,91 @@
+skills/shot-director/scripts/cut_record.py
+  50735ea002003373 1-115
+skills/shot-director/references/directing.md
+  50735ea002003373 61-75
+EVOLUTION.md
+  50735ea002003373 7,19,43-46
+skills/shot-director/SKILL.md
+  50735ea002003373 20
+skills/shot-director/scripts/takes.py
+  50735ea002003373 81,95
+README.md
+  50735ea002003373 26-28,94-98
+skills/shot-director/references/roughcut.md
+  50735ea002003373 15,21-75,79
+skills/shot-director/references/review.md
+  50735ea002003373 26-29
+skills/shot-director/scripts/roughcut.py
+  50735ea002003373 4,10,37,43-85,88,105-118,123-125,172-189,196-199,207-209,217-223,233
+skills/shot-director/scripts/listen.py
+  50735ea002003373 1-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "695d110581cdcd748d04315b843bc0b48c9574b0",
+  "prompts": {
+    "50735ea002003373": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aadf-096e-7910-8a63-dafee7dd74dd",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 683,
+      "total_deletions": 142,
+      "accepted_lines": 576,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/scripts/cut_record.py": {
+          "additions": 121,
+          "deletions": 6,
+          "accepted_lines": 115
+        },
+        "skills/shot-director/references/directing.md": {
+          "additions": 15,
+          "accepted_lines": 15
+        },
+        "skills/shot-director/references/roughcut.md": {
+          "additions": 59,
+          "deletions": 4,
+          "accepted_lines": 57
+        },
+        "skills/shot-director/scripts/takes.py": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 2
+        },
+        "skills/shot-director/scripts/listen.py": {
+          "additions": 322,
+          "deletions": 53,
+          "accepted_lines": 269
+        },
+        "EVOLUTION.md": {
+          "additions": 12,
+          "deletions": 8,
+          "accepted_lines": 6
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 2,
+          "deletions": 2,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/references/review.md": {
+          "additions": 4,
+          "accepted_lines": 4
+        },
+        "skills/shot-director/scripts/roughcut.py": {
+          "additions": 137,
+          "deletions": 65,
+          "accepted_lines": 99
+        },
+        "README.md": {
+          "additions": 9,
+          "deletions": 2,
+          "accepted_lines": 8
+        }
+      }
+    }
+  }
+}
