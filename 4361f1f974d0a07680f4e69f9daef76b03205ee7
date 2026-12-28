@@ -1,0 +1,148 @@
+EVOLUTION.md
+  54d553001669d56e 7,13,100-101
+  be06a983b9f19f7c 9-12,80-99
+skills/shot-director/scripts/check.py
+  be06a983b9f19f7c 139-140,142,144-145,148-151,154,163-164
+skills/shot-director/references/production-craft.md
+  be06a983b9f19f7c 136-137
+evals/relay.md
+  be06a983b9f19f7c 1-51
+skills/shot-director/references/continuity.md
+  be06a983b9f19f7c 28-29,74,76,101-102
+evals/blocking.md
+  be06a983b9f19f7c 1-39
+skills/shot-director/references/delivery.md
+  54d553001669d56e 48-59
+skills/shot-director/SKILL.md
+  be06a983b9f19f7c 18-20,30
+evals/farewell.md
+  54d553001669d56e 1-22
+evals/identity.md
+  be06a983b9f19f7c 1-33
+skills/shot-director/references/sequence.md
+  be06a983b9f19f7c 24-25,48-52
+skills/shot-director/references/visual.md
+  be06a983b9f19f7c 29-31,63,69-75,77
+evals/directing.md
+  54d553001669d56e 89-100
+evals/retouch.md
+  be06a983b9f19f7c 1-65
+skills/shot-director/references/generation.md
+  be06a983b9f19f7c 76,84-85
+  54d553001669d56e 139-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "4361f1f974d0a07680f4e69f9daef76b03205ee7",
+  "prompts": {
+    "54d553001669d56e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba77-f5e3-7d00-a78a-f606fd0fd734",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 76,
+      "total_deletions": 6,
+      "accepted_lines": 72,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "EVOLUTION.md": {
+          "additions": 6,
+          "deletions": 4,
+          "accepted_lines": 4
+        },
+        "evals/directing.md": {
+          "additions": 12,
+          "accepted_lines": 12
+        },
+        "evals/farewell.md": {
+          "additions": 22,
+          "accepted_lines": 22
+        },
+        "skills/shot-director/references/delivery.md": {
+          "additions": 12,
+          "accepted_lines": 12
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 24,
+          "deletions": 2,
+          "accepted_lines": 22
+        }
+      }
+    },
+    "be06a983b9f19f7c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bbd9-add0-7c31-8a32-d70f20d5178b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 310,
+      "total_deletions": 65,
+      "accepted_lines": 259,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "evals/retouch.md": {
+          "additions": 66,
+          "deletions": 1,
+          "accepted_lines": 65
+        },
+        "evals/identity.md": {
+          "additions": 33,
+          "accepted_lines": 33
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 13,
+          "deletions": 3,
+          "accepted_lines": 13
+        },
+        "skills/shot-director/references/sequence.md": {
+          "additions": 9,
+          "deletions": 3,
+          "accepted_lines": 7
+        },
+        "skills/shot-director/scripts/check.py": {
+          "additions": 12,
+          "deletions": 3,
+          "accepted_lines": 12
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 5,
+          "deletions": 5,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/references/production-craft.md": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        "evals/blocking.md": {
+          "additions": 39,
+          "accepted_lines": 39
+        },
+        "EVOLUTION.md": {
+          "additions": 62,
+          "deletions": 38,
+          "accepted_lines": 24
+        },
+        "skills/shot-director/references/continuity.md": {
+          "additions": 7,
+          "deletions": 3,
+          "accepted_lines": 6
+        },
+        "evals/relay.md": {
+          "additions": 51,
+          "accepted_lines": 51
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 11,
+          "deletions": 9,
+          "accepted_lines": 4
+        }
+      }
+    }
+  }
+}
