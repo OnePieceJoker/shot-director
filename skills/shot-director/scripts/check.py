@@ -136,15 +136,22 @@ def check_inputs(project, book, task, errors, notes):
 
 def next_action(book, blocked, project, errors, notes):
     waiting = []
+    pending = None
+    ready = set()
     for name, task in book.tasks.items():
+        missing = [source for source in task.inputs if source not in ready]
         if task.status in ("可用", "停用"):
+            if task.status == "可用" and not missing:
+                ready.add(name)
             continue
         label = f"{name}（{book.origins[name]}）"
-        missing = [source for source in task.inputs if book.tasks[source].status != "可用"]
-        if task.status == "未核验":
+        if pending:
+            if task.status == "待做" and task.kind == "处理" and not missing:
+                return f"{pending}；另有独立处理候选：{label}，未核实物与接戏"
+        elif task.status == "未核验":
             waiting.append(f"{label}：未核验，精确接镜前先确认")
         elif task.status in ("待修", "已发卡"):
-            return f"待处理：{label}：{task.status}，先核对结果，勿重复提交"
+            pending = f"待处理：{label}：{task.status}，先核对结果，勿重复提交"
         elif missing:
             waiting.append(f"{label}：等待 {'、'.join(missing)}")
         elif task.kind == "视频" and book.origins[name] in blocked:
@@ -153,6 +160,8 @@ def next_action(book, blocked, project, errors, notes):
             if project is not None:
                 check_inputs(project, book, task, errors, notes)
             return "下一步：" + label + (f"；另有待处理：{waiting[0]}" if waiting else "")
+    if pending:
+        return pending
     if waiting:
         return "待处理：" + waiting[0]
     return "没有待做任务，请核对剪辑与收场；不代表成片通过。"
