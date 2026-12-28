@@ -1,0 +1,127 @@
+EVOLUTION.md
+  54d553001669d56e 7,9-11,76-93
+evals/reunion.md
+  54d553001669d56e 1-37
+skills/shot-director/references/directing.md
+  54d553001669d56e 19-67,92,100-126,141-157,201-212
+skills/shot-director/references/story.md
+  54d553001669d56e 45,68-113
+evals/directing.md
+  54d553001669d56e 1-89
+evals/listening.md
+  54d553001669d56e 1-29
+evals/misdirection.md
+  54d553001669d56e 1-75
+evals/relationship.md
+  54d553001669d56e 1-44
+skills/shot-director/references/review.md
+  54d553001669d56e 26
+skills/shot-director/references/sequence.md
+  54d553001669d56e 18
+skills/shot-director/references/series.md
+  54d553001669d56e 30-48
+skills/shot-director/references/production-craft.md
+  54d553001669d56e 5,28-42,60-120,140-156
+evals/comedy.md
+  54d553001669d56e 1-27
+skills/shot-director/references/generation.md
+  54d553001669d56e 28-29,69-70,94-138
+skills/shot-director/references/visual.md
+  54d553001669d56e 7-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "4d10f3c8473fef793d5326b2fe7703208ea055e6",
+  "prompts": {
+    "54d553001669d56e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba77-f5e3-7d00-a78a-f606fd0fd734",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 722,
+      "total_deletions": 85,
+      "accepted_lines": 643,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/references/directing.md": {
+          "additions": 110,
+          "deletions": 5,
+          "accepted_lines": 106
+        },
+        "evals/comedy.md": {
+          "additions": 29,
+          "deletions": 2,
+          "accepted_lines": 27
+        },
+        "evals/directing.md": {
+          "additions": 91,
+          "deletions": 2,
+          "accepted_lines": 89
+        },
+        "skills/shot-director/references/series.md": {
+          "additions": 26,
+          "deletions": 7,
+          "accepted_lines": 19
+        },
+        "skills/shot-director/references/generation.md": {
+          "additions": 51,
+          "deletions": 2,
+          "accepted_lines": 49
+        },
+        "evals/misdirection.md": {
+          "additions": 77,
+          "deletions": 2,
+          "accepted_lines": 75
+        },
+        "skills/shot-director/references/story.md": {
+          "additions": 58,
+          "deletions": 12,
+          "accepted_lines": 47
+        },
+        "skills/shot-director/references/review.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/references/sequence.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/references/visual.md": {
+          "additions": 2,
+          "accepted_lines": 2
+        },
+        "evals/reunion.md": {
+          "additions": 41,
+          "deletions": 4,
+          "accepted_lines": 37
+        },
+        "EVOLUTION.md": {
+          "additions": 58,
+          "deletions": 36,
+          "accepted_lines": 23
+        },
+        "evals/relationship.md": {
+          "additions": 47,
+          "deletions": 3,
+          "accepted_lines": 44
+        },
+        "skills/shot-director/references/production-craft.md": {
+          "additions": 99,
+          "deletions": 6,
+          "accepted_lines": 94
+        },
+        "evals/listening.md": {
+          "additions": 31,
+          "deletions": 2,
+          "accepted_lines": 29
+        }
+      }
+    }
+  }
+}
