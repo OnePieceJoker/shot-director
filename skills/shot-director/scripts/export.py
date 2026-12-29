@@ -3,11 +3,13 @@
 import argparse
 import base64
 import hashlib
+import json
 from collections import Counter
 from html import escape
 from pathlib import Path
 
 from check import inspect
+from blocking import load_blocking
 from production import load
 
 
@@ -75,9 +77,12 @@ def stills(folder, sources):
     return images
 
 
-def page(title, parts, mode):
+def page(title, parts, mode, blocking=False):
     styles = Path(__file__).with_name("board.css").read_text(encoding="utf-8")
     script = Path(__file__).with_name("board.js").read_text(encoding="utf-8")
+    if blocking:
+        styles += Path(__file__).with_name("blocking.css").read_text(encoding="utf-8")
+        script += Path(__file__).with_name("blocking.js").read_text(encoding="utf-8")
     digest = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode("ascii")
     return "\n".join([
         '<!doctype html><html lang="zh-CN"><meta charset="utf-8">',
@@ -125,7 +130,7 @@ def screening(book, episode, folder=None):
     return page("观众试看", parts, "screening")
 
 
-def board(book, title, folder=None):
+def board(book, title, folder=None, blocking=None):
     if not book.shots:
         raise ValueError("分镜预览需要时间线")
     episodes = {}
@@ -144,17 +149,26 @@ def board(book, title, folder=None):
         parts.append(f'<a href="#episode-{index}">第 {escape(episode)} 集</a>')
     parts.append('<a href="#assets">素材索引</a></nav>')
     for index, (episode, shots) in enumerate(episodes.items()):
+        scenes = blocking.get(episode) if blocking else None
         parts.append(f'<section id="episode-{index}" data-duration="{int(shots[-1].end * 1000)}">'
                      f'<h2><b>第 {escape(episode)} 集</b>'
                      f'<span>{shots[-1].end} 秒　/　{len(shots)} 镜</span>'
-                     '<button class="preview" hidden>▶　播放预演</button></h2><div class="track">')
+                     '<button class="preview" hidden>▶　播放预演</button>')
+        if scenes:
+            parts.append('<button class="preview blocking" hidden>▶　调度预演</button>')
+        parts.append('</h2>')
+        if scenes:
+            parts.append(f'<div class="plans" hidden>{escape(json.dumps(scenes, ensure_ascii=False))}</div>')
+            parts.append('<p>调度为平视示意，非实拍。选「调度预演」看走位和视野；未排的镜头沿用静帧或文字。</p>')
+        parts.append('<div class="track">')
         for shot in shots:
             parts.append(f'<i style="flex:{shot.end - shot.start}"></i>')
         parts.append('</div><div class="grid">')
         for shot in shots:
             task = book.tasks[shot.source]
             state = "ready" if task.status == "可用" else "plan"
-            parts.append(f'<article data-start="{int(shot.start * 1000)}"><div class="top"><b>镜 {escape(shot.number)}</b>'
+            parts.append(f'<article data-start="{int(shot.start * 1000)}" data-number="{escape(shot.number)}">'
+                         f'<div class="top"><b>镜 {escape(shot.number)}</b>'
                          f'<time>{shot.start} – {shot.end} 秒</time></div>')
             if shot.source in images:
                 parts.append(f'<img alt="{escape(shot.source)}" src="{images[shot.source]}">')
@@ -172,7 +186,7 @@ def board(book, title, folder=None):
                      f'<span>{escape(task.kind)} · {escape(task.status)}</span>'
                      f'<span>来源：{escape(task.sources)}</span><span>{escape(task.detail)}</span></div>')
     parts.append('</section><footer>按制作表预览 · 不是成片验收记录</footer>')
-    return page(f"{title} · 分镜预览", parts, "board")
+    return page(f"{title} · 分镜预览", parts, "board", bool(blocking))
 
 
 def main():
@@ -183,8 +197,11 @@ def main():
     mode.add_argument("--screening", nargs=2, metavar=("集号", "试看.html"))
     mode.add_argument("--srt", nargs=2, metavar=("集号", "字幕.srt"))
     parser.add_argument("--title", help="分镜页标题")
+    parser.add_argument("--blocking", type=Path, help="仅用于 --board：嵌入场景、人物和机位调度 JSON")
     parser.add_argument("--stills", type=Path, help="可选：嵌入指定目录中与画面任务同名的剧照")
     args = parser.parse_args()
+    if args.blocking and not args.board:
+        parser.error("调度只用于 --board，不带入观众试看或字幕")
     try:
         book = load(args.table)
         errors, _notes = inspect(book)
@@ -192,7 +209,8 @@ def main():
             raise ValueError("\n".join(errors))
         if args.board:
             output = args.board
-            content = board(book, args.title or args.table.stem, args.stills)
+            blocking = load_blocking(args.blocking, book.shots) if args.blocking else None
+            content = board(book, args.title or args.table.stem, args.stills, blocking)
             suffix = ".html"
         elif args.screening:
             if args.title is not None:

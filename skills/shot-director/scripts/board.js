@@ -9,7 +9,7 @@ const previous = player.querySelector("#previous");
 const next = player.querySelector("#next");
 const screening = document.body.classList.contains("screening");
 
-let shots, cues, duration, current, origin, request;
+let shots, cues, duration, current, origin, request, rehearsal;
 
 function timecode(milliseconds) {
   const minutes = Math.floor(milliseconds / 60000);
@@ -21,6 +21,7 @@ function showShot(index) {
   current = index;
   const card = shots[index].element;
   const image = card.querySelector("img");
+  const staged = rehearsal?.select(index);
   if (!screening) {
     notes.replaceChildren(...Array.from(card.querySelectorAll(".top, h3, p, aside"),
       element => element.cloneNode(true)));
@@ -33,7 +34,9 @@ function showShot(index) {
     if (!screening) frame.append(notes.querySelector("p"));
     frame.scrollTop = 0;
   }
-  if (image) {
+  if (staged) {
+    frame.replaceChildren();
+  } else if (image) {
     const still = image.cloneNode();
     still.onerror = () => {
       if (still.parentNode === frame) placeholder("文字占位 · 剧照无法读取");
@@ -54,6 +57,7 @@ function render(position) {
   const index = shots.findIndex(shot => shot.start > position);
   const active = index === -1 ? shots.length - 1 : index - 1;
   if (active !== current) showShot(active);
+  rehearsal?.draw(position / 1000);
   const cue = cues.find(item => item.start <= position && position < item.end);
   const finished = screening && position === duration;
   caption.classList.toggle("question", finished);
@@ -102,6 +106,8 @@ for (const button of document.querySelectorAll(".preview")) {
     duration = Number(section.dataset.duration);
     progress.max = duration;
     current = -1;
+    rehearsal?.remove();
+    rehearsal = button.classList.contains("blocking") ? setupBlocking(section) : null;
     player.querySelector("#episode").textContent = section.querySelector("h2 b").textContent;
     render(0);
     player.showModal();

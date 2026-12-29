@@ -1,0 +1,28 @@
+button.blocking { background: #994524; }
+.staged #frame, .staged #notes h3 { display: none; }
+.staged .stage { display: block; }
+.staged #notes { padding: .55rem 1.2rem; height: 4.3rem; font-size: .92rem; }
+.staged #notes .top, .staged #notes p, .staged #notes aside { display: inline; }
+.staged #notes time { margin: 0 .75rem; }
+.staged #notes aside { margin-left: .65rem; }
+.staged #caption { min-height: 2.8rem; }
+.views:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 800fr) minmax(0, 360fr);
+  gap: .5rem;
+  padding: .6rem 1rem;
+  background: #081514;
+}
+.views figure { margin: 0; min-width: 0; text-align: center; }
+.views figcaption { margin-bottom: .35rem; font-size: .85rem; color: #b1cac4; }
+.views canvas { display: block; width: 100%; height: min(45vh, 455px); object-fit: contain; }
+.views div { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: .4rem; flex-wrap: wrap; font-size: .8rem; color: #f5ca91; }
+.cuts { display: flex; gap: 2px; overflow-x: auto; }
+.cuts button { flex-basis: 0; min-width: 2.4rem; border-radius: 4px; padding: .18rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .8rem; }
+.cuts [aria-current] { background: #f5ca91; color: #172724; }
+@media (max-width: 600px) {
+  .views:not([hidden]) { padding: .5rem; }
+  .views canvas { height: min(51vw, 36vh); }
+  .views div, .views figcaption { font-size: .73rem; }
+  .staged #notes { height: 5.2rem; }
+}
