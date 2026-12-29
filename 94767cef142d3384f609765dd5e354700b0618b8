@@ -1,0 +1,100 @@
+skills/shot-director/scripts/blocking.py
+  38e935c96041e342 1-84
+skills/shot-director/examples/corner.md
+  38e935c96041e342 1-26
+skills/shot-director/SKILL.md
+  38e935c96041e342 50
+skills/shot-director/references/export.md
+  38e935c96041e342 53-71
+skills/shot-director/scripts/blocking.js
+  38e935c96041e342 1-249
+skills/shot-director/references/directing.md
+  38e935c96041e342 33
+skills/shot-director/scripts/export.py
+  38e935c96041e342 6,12,80,83-85,133,152,156-163,170-171,189,200,203-204,212-213
+skills/shot-director/scripts/blocking.css
+  38e935c96041e342 1-28
+EVOLUTION.md
+  38e935c96041e342 7-8,84
+README.md
+  38e935c96041e342 42,121,124-128
+skills/shot-director/scripts/board.js
+  38e935c96041e342 12,24,37-39,60,109-110
+skills/shot-director/examples/corner.json
+  38e935c96041e342 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.2.8-ntes.10",
+  "base_commit_sha": "94767cef142d3384f609765dd5e354700b0618b8",
+  "prompts": {
+    "38e935c96041e342": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bc06-7928-7232-a17b-99d9f8105492",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "lizhihong",
+      "messages": [],
+      "total_additions": 474,
+      "total_deletions": 16,
+      "accepted_lines": 468,
+      "overriden_lines": 0,
+      "per_file_stats": {
+        "skills/shot-director/scripts/blocking.js": {
+          "additions": 255,
+          "deletions": 6,
+          "accepted_lines": 249
+        },
+        "skills/shot-director/scripts/blocking.css": {
+          "additions": 28,
+          "accepted_lines": 28
+        },
+        "skills/shot-director/references/directing.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/SKILL.md": {
+          "additions": 1,
+          "deletions": 1,
+          "accepted_lines": 1
+        },
+        "skills/shot-director/scripts/export.py": {
+          "additions": 24,
+          "deletions": 6,
+          "accepted_lines": 24
+        },
+        "skills/shot-director/scripts/board.js": {
+          "additions": 8,
+          "deletions": 2,
+          "accepted_lines": 8
+        },
+        "skills/shot-director/references/export.md": {
+          "additions": 19,
+          "accepted_lines": 19
+        },
+        "skills/shot-director/scripts/blocking.py": {
+          "additions": 84,
+          "accepted_lines": 84
+        },
+        "EVOLUTION.md": {
+          "additions": 3,
+          "accepted_lines": 3
+        },
+        "skills/shot-director/examples/corner.json": {
+          "additions": 17,
+          "accepted_lines": 17
+        },
+        "README.md": {
+          "additions": 8,
+          "accepted_lines": 8
+        },
+        "skills/shot-director/examples/corner.md": {
+          "additions": 26,
+          "accepted_lines": 26
+        }
+      }
+    }
+  }
+}
